@@ -1,0 +1,8 @@
+LiquidClock (com.ning.liquidclock)
+Copyright 2026 Ning
+
+The glyph edge distance-field rim highlight/shade profile in src/LQCGlyphRaster.h
+includes adaptations from Theseus/GlassPlatter rim shaders:
+Copyright 2025 Vadim Drobinin (Apache-2.0).
+Modifications: antialiased signed-distance glyph boundary evaluation,
+separable multi-pass drop shadow, and iOS 27.3 Rec.709 specular calibration.
