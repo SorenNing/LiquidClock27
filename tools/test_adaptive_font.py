@@ -87,21 +87,27 @@ int main(int argc, char **argv) {
         if (!data.length) return 3;
         CFArrayRef descs = CTFontManagerCreateFontDescriptorsFromData((__bridge CFDataRef)data);
         if (!descs) return 4;
-        CTFontDescriptorRef target = NULL;
+        CTFontDescriptorRef targetSF = NULL;
+        CTFontDescriptorRef targetSoft = NULL;
+        CTFontDescriptorRef targetNY = NULL;
         CFIndex count = CFArrayGetCount(descs);
-        if (count != 13) { fprintf(stderr, "count=%ld\n", (long)count); CFRelease(descs); return 5; }
+        if (count < 13) { fprintf(stderr, "count=%ld\n", (long)count); CFRelease(descs); return 5; }
         for (CFIndex i = 0; i < count; ++i) {
             CTFontDescriptorRef d = (CTFontDescriptorRef)CFArrayGetValueAtIndex(descs, i);
             NSString *ps = CFBridgingRelease(CTFontDescriptorCopyAttribute(d, kCTFontNameAttribute));
-            if ([ps isEqualToString:@".SFAdaptiveNumeric-Regular"]) {
-                target = d;
-                break;
-            }
+            if ([ps isEqualToString:@".SFAdaptiveNumeric-Regular"]) targetSF = d;
+            else if ([ps isEqualToString:@".SFAdaptiveSoftNumeric-Regular"]) targetSoft = d;
+            else if ([ps isEqualToString:@".NewYorkNumeric-Light"]) targetNY = d;
         }
-        if (!target) { CFRelease(descs); return 6; }
-        double h100 = measureFace(target, 100.0);
-        double h300 = measureFace(target, 300.0);
-        double h500 = measureFace(target, 500.0);
+        if (!targetSF || !targetSoft || !targetNY) {
+            fprintf(stderr, "missing descriptors sf=%d soft=%d ny=%d (count=%ld)\n",
+                    targetSF != NULL, targetSoft != NULL, targetNY != NULL, (long)count);
+            CFRelease(descs);
+            return 6;
+        }
+        double h100 = measureFace(targetSF, 100.0);
+        double h300 = measureFace(targetSF, 300.0);
+        double h500 = measureFace(targetSF, 500.0);
         CFRelease(descs);
         printf("%.2f %.2f %.2f\n", h100, h300, h500);
         return (h100 > 0 && h300 > h100 && h500 > h300) ? 0 : 7;

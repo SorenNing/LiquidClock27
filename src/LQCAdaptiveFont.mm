@@ -97,6 +97,7 @@ static NSString *LQCLocateFontTTCPath(void) {
         return;
     }
     CFIndex count = CFArrayGetCount(arr);
+    BOOL exactNY = NO;
     for (CFIndex i = 0; i < count; ++i) {
         CTFontDescriptorRef desc = (CTFontDescriptorRef)CFArrayGetValueAtIndex(arr, i);
         if (!desc) continue;
@@ -108,9 +109,12 @@ static NSString *LQCLocateFontTTCPath(void) {
         } else if ([psName isEqualToString:@".SFAdaptiveSoftNumeric-Regular"] ||
                    ([psName isEqualToString:@".SFAdaptiveSoftNumeric"] && !_descriptors[LQCFontStyleSFAdaptiveSoft])) {
             if (!_descriptors[LQCFontStyleSFAdaptiveSoft]) _descriptors[LQCFontStyleSFAdaptiveSoft] = (CTFontDescriptorRef)CFRetain(desc);
-        } else if ([psName isEqualToString:@".NewYorkNumeric-Light"] ||
-                   ([psName containsString:@"NewYorkNumeric"] && !_descriptors[LQCFontStyleNewYork])) {
-            if (!_descriptors[LQCFontStyleNewYork]) _descriptors[LQCFontStyleNewYork] = (CTFontDescriptorRef)CFRetain(desc);
+        } else if ([psName isEqualToString:@".NewYorkNumeric-Light"]) {
+            if (_descriptors[LQCFontStyleNewYork]) CFRelease(_descriptors[LQCFontStyleNewYork]);
+            _descriptors[LQCFontStyleNewYork] = (CTFontDescriptorRef)CFRetain(desc);
+            exactNY = YES;
+        } else if (!exactNY && !_descriptors[LQCFontStyleNewYork] && [psName containsString:@"NewYorkNumeric"]) {
+            _descriptors[LQCFontStyleNewYork] = (CTFontDescriptorRef)CFRetain(desc);
         }
     }
     CFRelease(arr);
