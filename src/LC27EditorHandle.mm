@@ -209,27 +209,27 @@ static void TeardownEditorSession(UIViewController *vc, BOOL commit) {
 
 static void HookedEditorLayout(id self, SEL cmd) {
     ((void (*)(id, SEL))gOrigEditorLayout)(self, cmd);
-    if ([self isKindOfClass:UIViewController.class]) {
+    if ([self isKindOfClass:UIViewController.class] && [NSStringFromClass([self class]) containsString:@"PREditorRootViewController"]) {
         AttachEditorSession((UIViewController *)self);
     }
 }
 
 static void HookedEditorAppear(id self, SEL cmd, BOOL animated) {
     ((void (*)(id, SEL, BOOL))gOrigEditorAppear)(self, cmd, animated);
-    if ([self isKindOfClass:UIViewController.class]) {
+    if ([self isKindOfClass:UIViewController.class] && [NSStringFromClass([self class]) containsString:@"PREditorRootViewController"]) {
         AttachEditorSession((UIViewController *)self);
     }
 }
 
 static void HookedEditorDisappear(id self, SEL cmd, BOOL animated) {
-    if ([self isKindOfClass:UIViewController.class]) {
+    if ([self isKindOfClass:UIViewController.class] && [NSStringFromClass([self class]) containsString:@"PREditorRootViewController"]) {
         TeardownEditorSession((UIViewController *)self, NO);
     }
     ((void (*)(id, SEL, BOOL))gOrigEditorDisappear)(self, cmd, animated);
 }
 
 static void HookedEditorDismiss(id self, SEL cmd, long long action) {
-    if ([self isKindOfClass:UIViewController.class]) {
+    if ([self isKindOfClass:UIViewController.class] && [NSStringFromClass([self class]) containsString:@"PREditorRootViewController"]) {
         // action == 1 corresponds to Done / Accept in PosterKit editor dismissal
         TeardownEditorSession((UIViewController *)self, action == 1);
     }

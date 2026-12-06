@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Strict serialized .deb verifier for LiquidClock27 2.0.0 (decoupled from backboardd, depends on LiquidGlassEngine)."""
+"""Strict serialized .deb verifier for LiquidClock27 2.0.1 (decoupled from backboardd, depends on LiquidGlassEngine)."""
 from pathlib import Path, PurePosixPath
 import hashlib
 import io
@@ -54,7 +54,7 @@ def verify_deb(path, arch: str, check_resource_match: bool = True):
     fields = dict(line.split(": ", 1) for line in c.splitlines() if ": " in line)
     assert fields["Package"] == "com.ning.liquidclock"
     assert fields["Name"] == "液态时钟"
-    assert fields["Version"] == "2.0.0"
+    assert fields["Version"] == "2.0.1"
     assert fields["Architecture"] == "iphoneos-" + arch
     assert fields["Author"] == "Ning" and fields["Maintainer"] == "Ning"
     assert "com.ning.liquidglass.engine" in fields.get("Depends", ""), fields.get("Depends")

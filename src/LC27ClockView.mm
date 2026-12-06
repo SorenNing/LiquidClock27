@@ -41,9 +41,9 @@ static constexpr CGFloat kLC27BezelPadPt = 16.0;
     _shadowLayer = [CAShapeLayer layer];
     _shadowLayer.fillColor = UIColor.clearColor.CGColor;
     _shadowLayer.shadowColor = UIColor.blackColor.CGColor;
-    _shadowLayer.shadowOpacity = 0.16f;
-    _shadowLayer.shadowRadius = 7.5;
-    _shadowLayer.shadowOffset = CGSizeMake(0.0, 5.0);
+    _shadowLayer.shadowOpacity = 0.055f;
+    _shadowLayer.shadowRadius = 6.0;
+    _shadowLayer.shadowOffset = CGSizeMake(0.0, 4.0);
     _shadowLayer.actions = @{@"path": NSNull.null, @"shadowPath": NSNull.null, @"bounds": NSNull.null, @"position": NSNull.null};
     [self.layer insertSublayer:_shadowLayer atIndex:0];
 }
@@ -116,11 +116,11 @@ static constexpr CGFloat kLC27BezelPadPt = 16.0;
     CGPathRef normPath = LC27CreateAdaptiveTimePath(text, basePointSize, maxW, availableHeight, cfg, &digitBounds, &usedH);
     if (!normPath) return;
 
-    // Position tightly centered around anchorFrame.midX and anchorFrame.minY
+    // Position tightly centered around anchorFrame.midX (window-space top floor enforced by caller)
     double digitW = CGRectGetWidth(digitBounds);
     double digitH = CGRectGetHeight(digitBounds);
     double originX = CGRectGetMidX(anchorFrame) - digitW * 0.5;
-    double originY = CGRectGetMinY(anchorFrame);
+    double originY = std::max(CGRectGetMinY(anchorFrame), 0.0);
     originX = std::clamp(originX, 8.0, std::max(8.0, CGRectGetWidth(containerBounds) - digitW - 8.0));
 
     // Compact tight bounding box (+16pt bezel pad) -> typically <18% of screen area (vs 100% legacy!)

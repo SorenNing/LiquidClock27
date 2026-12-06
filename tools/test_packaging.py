@@ -42,4 +42,4 @@ with tempfile.TemporaryDirectory() as td:
         deb_out = td_path / f"test_{arch}.deb"
         build.make_deb(stage, deb_out, arch, verify_resource_match=True)
 
-print("PACKAGING_TEST_OK arm64 + arm64e LiquidClock27 2.0.0 deb roundtrip passed")
+print("PACKAGING_TEST_OK arm64 + arm64e LiquidClock27 2.0.1 deb roundtrip passed")

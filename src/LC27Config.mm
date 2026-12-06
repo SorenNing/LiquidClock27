@@ -59,8 +59,8 @@ static bool ReadLocalPrefs(LC27::Config &out) {
     out.adaptiveAvoid = readBool(@"LC27.AdaptiveAvoid", true);
     int cm            = (int)readDouble(@"LC27.ColorMode", 0.0, 0.0, 2.0);
     out.colorMode     = (LC27::ColorMode)cm;
-    out.heightAxis    = readDouble(@"LC27.HeightAxis", 420.0, 100.0, 500.0);
-    out.sizeScale     = readDouble(@"LC27.SizeScale", 1.05, 0.65, 1.80);
+    out.heightAxis    = readDouble(@"LC27.HeightAxis", 260.0, 100.0, 500.0);
+    out.sizeScale     = readDouble(@"LC27.SizeScale", 1.00, 0.65, 1.80);
     out.widthAxis     = readDouble(@"LC27.WidthAxis", 100.0, 60.0, 100.0);
     out.weightAxis    = readDouble(@"LC27.WeightAxis", 480.0, 100.0, 900.0);
     out.softnessAxis  = readDouble(@"LC27.SoftnessAxis", 20.0, 0.0, 100.0);
@@ -99,7 +99,7 @@ static void HandleEditorCommitInSpringBoard(void) {
     if (gTokenCommit < 0) notify_register_check(LC27_SLOT_EDITOR_COMMIT, &gTokenCommit);
     uint64_t raw = 0;
     if (gTokenCommit < 0 || notify_get_state(gTokenCommit, &raw) != NOTIFY_STATUS_OK) return;
-    double h = 420.0, s = 1.05, w = 100.0;
+    double h = 260.0, s = 1.00, w = 100.0;
     uint16_t nonce = 0;
     if (!LC27::unpackEditorCommit(raw, h, s, w, nonce)) return;
     if (nonce == gLastCommitNonce && nonce != 0) return;

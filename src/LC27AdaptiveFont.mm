@@ -116,7 +116,7 @@ static NSString *LC27LocateFontCollection(void) {
     if (!base) return nil;
 
     double pt = (std::isfinite(pointSize) && pointSize > 8.0) ? pointSize : 96.0;
-    double h  = std::clamp(std::isfinite(heightAxis) ? heightAxis : 420.0, 100.0, 500.0);
+    double h  = std::clamp(std::isfinite(heightAxis) ? heightAxis : 260.0, 100.0, 500.0);
     double w  = std::clamp(std::isfinite(widthAxis) ? widthAxis : 100.0, 60.0, 100.0);
     double wg = std::clamp(std::isfinite(weightAxis) ? weightAxis : 480.0, idx == 2 ? 300.0 : 100.0, 900.0);
     double sf = std::clamp(std::isfinite(softnessAxis) ? softnessAxis : 20.0, 0.0, 100.0);

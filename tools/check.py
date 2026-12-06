@@ -38,10 +38,16 @@ def check_clean_rewrite():
 
 def check_plists_and_control():
     ctl = (ROOT / "control").read_text()
-    assert "Version: 2.0.0" in ctl
+    assert "Version: 2.0.1" in ctl
     assert "com.ning.liquidglass.engine" in ctl
     assert "Author: Ning" in ctl and "Maintainer: Ning" in ctl
     assert "Icon:" not in ctl
+
+    # Regression guard for 2.0.1: superclass-safe hook (class_addMethod) & Notification Center header avoidance
+    hook_src = (ROOT / "src/LC27LockScreenHook.mm").read_text()
+    assert "class_addMethod(cls, sel, replacement, types)" in hook_src, "Must guard superclass via class_addMethod"
+    assert "HeaderTitleView" in hook_src and "SectionHeaderView" in hook_src, "Must avoid Notification Center headers"
+    assert "LooksLikeLockScreenTimeText" in hook_src, "Must strictly validate HH:MM lock screen time text"
 
     flt = plistlib.loads((ROOT / "LiquidClock27.plist").read_bytes())["Filter"]["Bundles"]
     assert "com.apple.springboard" in flt and "com.apple.UIKit" not in flt
@@ -62,9 +68,9 @@ def check_plists_and_control():
     info = plistlib.loads((ROOT / "prefs/Info.plist").read_bytes())
     entry = plistlib.loads((ROOT / "resources/LiquidClockPrefs.plist").read_bytes())["entry"]
     assert info["NSPrincipalClass"] == entry["detail"] == "LC27PrefsListController"
-    assert info["CFBundleShortVersionString"] == info["CFBundleVersion"] == "2.0.0"
+    assert info["CFBundleShortVersionString"] == info["CFBundleVersion"] == "2.0.1"
     assert "icon" not in entry
-    print("PLISTS_AND_CONTROL_OK 2.0.0 metadata, engine dependency, slider titles & scoped filter verified")
+    print("PLISTS_AND_CONTROL_OK 2.0.1 metadata, engine dependency, slider titles & scoped filter verified")
 
 
 def check_c99_forward_decls():

@@ -30,8 +30,8 @@ struct Config {
     FontStyle fontStyle        = FontSFAdaptive;
     bool      adaptiveAvoid    = true;
     ColorMode colorMode        = ColorGlass;
-    double    heightAxis       = 420.0; // HGHT 100..500
-    double    sizeScale        = 1.05;  // 0.65..1.80
+    double    heightAxis       = 260.0; // HGHT 100..500
+    double    sizeScale        = 1.00;  // 0.65..1.80
     double    widthAxis        = 100.0; // 60..100
     double    weightAxis       = 480.0; // 100..900
     double    softnessAxis     = 20.0;  // 0..100
