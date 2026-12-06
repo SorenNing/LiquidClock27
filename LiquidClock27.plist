@@ -6,7 +6,11 @@
 	<dict>
 		<key>Bundles</key>
 		<array>
-			<string>com.apple.backboardd</string>
+			<string>com.apple.springboard</string>
+			<string>com.apple.PosterBoard</string>
+			<string>com.apple.PhotosUIPrivate.PhotosPosterProvider</string>
+			<string>com.apple.ClockPoster.ClockPosterExtension</string>
+			<string>com.apple.PaperBoard</string>
 		</array>
 	</dict>
 </dict>

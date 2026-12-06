@@ -1,138 +1,102 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 #import <CoreFoundation/CoreFoundation.h>
-#import <QuartzCore/QuartzCore.h>
-#include <dlfcn.h>
 #include <notify.h>
-#include <math.h>
 
 @interface PSSpecifier : NSObject
 - (id)propertyForKey:(NSString *)key;
 - (void)setProperty:(id)value forKey:(NSString *)key;
 @end
 
-@interface PSTableCell : UITableViewCell
-@property(nonatomic, strong) PSSpecifier *specifier;
-- (instancetype)initWithStyle:(UITableViewCellStyle)style reuseIdentifier:(NSString *)reuseIdentifier specifier:(PSSpecifier *)specifier;
-- (void)refreshCellContentsWithSpecifier:(PSSpecifier *)specifier;
-@end
-
-@interface PSListController : UITableViewController {
-    NSMutableArray *_specifiers;
+@interface PSListController : UIViewController {
+    NSArray *_specifiers;
 }
-- (NSBundle *)bundle;
-- (NSArray *)loadSpecifiersFromPlistName:(NSString *)plistName target:(id)target;
+- (NSArray *)loadSpecifiersFromPlistName:(NSString *)name target:(id)target;
 - (id)readPreferenceValue:(PSSpecifier *)specifier;
 - (void)setPreferenceValue:(id)value specifier:(PSSpecifier *)specifier;
 - (void)reloadSpecifiers;
 @end
 
-static NSString *LQCPlistPath(NSString *domain) {
-    NSString *plain = [NSString stringWithFormat:@"/var/mobile/Library/Preferences/%@.plist", domain];
-    using RootFn = const char *(*)(const char *);
-    RootFn rootFn = (RootFn)dlsym(RTLD_DEFAULT, "jbroot");
-    const char *resolved = rootFn ? rootFn(plain.UTF8String) : nullptr;
-    if (resolved && resolved[0]) return [NSString stringWithUTF8String:resolved];
-    if ([NSFileManager.defaultManager fileExistsAtPath:@"/var/jb/var/mobile/Library/Preferences"]) {
-        return [NSString stringWithFormat:@"/var/jb/var/mobile/Library/Preferences/%@.plist", domain];
+static NSString * const kLC27Domain = @"com.ning.liquidclock";
+
+// Forward declarations
+static void LC27PostChanged(void);
+static NSString *LC27QueryEngineStatusLabel(void);
+
+static void LC27PostChanged(void) {
+    CFPreferencesAppSynchronize((__bridge CFStringRef)kLC27Domain);
+    notify_post("com.ning.liquidclock/PrefsChanged");
+}
+
+static NSString *LC27QueryEngineStatusLabel(void) {
+    int tok = -1;
+    if (notify_register_check("com.ning.liquidglass.engine/StatusSlot", &tok) != NOTIFY_STATUS_OK || tok < 0) {
+        return @"未检测到独立引擎";
     }
-    return plain;
+    uint64_t raw = 0;
+    uint32_t st = notify_get_state(tok, &raw);
+    notify_cancel(tok);
+    if (st != NOTIFY_STATUS_OK) return @"未检测到独立引擎";
+    uint32_t ver = (uint32_t)((raw >> 16) & 0xFFFFu);
+    if (ver != 1u) return @"未运行（需装引擎并重启用户空间）";
+    uint32_t code = (uint32_t)(raw & 0xFFu);
+    uint32_t pid = (uint32_t)(raw >> 32);
+    switch (code) {
+        case 1u: return [NSString stringWithFormat:@"已连接 (PID %u)", pid];
+        case 2u: return @"引擎处于安全模式";
+        case 3u: return @"引擎总开关已关闭";
+        default: return @"未运行";
+    }
 }
 
-static id LQCReadPrefValue(NSString *domain, NSString *key) {
-    if (!domain.length || !key.length) return nil;
-    CFPreferencesAppSynchronize((__bridge CFStringRef)domain);
-    id v = CFBridgingRelease(CFPreferencesCopyAppValue((__bridge CFStringRef)key, (__bridge CFStringRef)domain));
-    if (v) return v;
-    NSDictionary *disk = [NSDictionary dictionaryWithContentsOfFile:LQCPlistPath(domain)];
-    return [disk isKindOfClass:NSDictionary.class] ? disk[key] : nil;
-}
-
-static void LQCWritePrefValue(NSString *domain, NSString *key, id value) {
-    if (!domain.length || !key.length) return;
-    CFPreferencesSetAppValue((__bridge CFStringRef)key, (__bridge CFPropertyListRef)value, (__bridge CFStringRef)domain);
-    CFPreferencesAppSynchronize((__bridge CFStringRef)domain);
-    NSString *path = LQCPlistPath(domain);
-    NSMutableDictionary *disk = [[NSDictionary dictionaryWithContentsOfFile:path] mutableCopy] ?: [NSMutableDictionary dictionary];
-    if (value) disk[key] = value;
-    else [disk removeObjectForKey:key];
-    [disk writeToFile:path atomically:YES];
-}
-
-static void LQCPostPrefsChanged(void) {
-    notify_post("com.ning.liquidclock/ReloadPrefs");
-}
-
-#include "LQCSliderCell.inc"
-#include "LQCColorPreferences.inc"
-
-@interface LiquidClockListController : PSListController {
-    int _stateNotifyToken;
-}
+__attribute__((visibility("default")))
+@interface LC27PrefsListController : PSListController
 @end
 
-@implementation LiquidClockListController
-
-- (void)viewDidLoad {
-    [super viewDidLoad];
-    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc]
-        initWithTitle:@"重置默认"
-        style:UIBarButtonItemStylePlain
-        target:self
-        action:@selector(resetDefaultsPressed)];
-
-    __weak LiquidClockListController *weakSelf = self;
-    notify_register_dispatch("com.ning.liquidclock/StateUpdated", &_stateNotifyToken, dispatch_get_main_queue(), ^(__unused int tok) {
-        [weakSelf reloadSpecifiers];
-    });
-}
-
-- (void)dealloc {
-    if (_stateNotifyToken > 0) notify_cancel(_stateNotifyToken);
-}
+@implementation LC27PrefsListController
 
 - (NSArray *)specifiers {
     if (!_specifiers) {
-        _specifiers = [[self loadSpecifiersFromPlistName:@"LiquidClock" target:self] mutableCopy];
+        _specifiers = [self loadSpecifiersFromPlistName:@"LiquidClock" target:self];
     }
     return _specifiers;
 }
 
 - (id)readPreferenceValue:(PSSpecifier *)specifier {
-    NSString *domain = [specifier propertyForKey:@"defaults"] ?: @"com.ning.liquidclock";
     NSString *key = [specifier propertyForKey:@"key"];
-    id val = LQCReadPrefValue(domain, key);
-    return val ?: [specifier propertyForKey:@"default"];
+    if (!key.length) return [super readPreferenceValue:specifier];
+    CFPropertyListRef v = CFPreferencesCopyAppValue((__bridge CFStringRef)key, (__bridge CFStringRef)kLC27Domain);
+    if (v) return CFBridgingRelease(v);
+    return [specifier propertyForKey:@"default"];
 }
 
 - (void)setPreferenceValue:(id)value specifier:(PSSpecifier *)specifier {
-    NSString *domain = [specifier propertyForKey:@"defaults"] ?: @"com.ning.liquidclock";
     NSString *key = [specifier propertyForKey:@"key"];
-    LQCWritePrefValue(domain, key, value);
-    if ([key isEqualToString:@"LQC.Rainbow.Enabled"] && [value boolValue]) {
-        LQCWritePrefValue(domain, @"LQC.CustomColor.Enabled", @NO);
-        [self reloadSpecifiers];
-    } else if ([key isEqualToString:@"LQC.CustomColor.Enabled"] && [value boolValue]) {
-        LQCWritePrefValue(domain, @"LQC.Rainbow.Enabled", @NO);
-        [self reloadSpecifiers];
+    if (key.length) {
+        CFPreferencesSetAppValue((__bridge CFStringRef)key, (__bridge CFPropertyListRef)value, (__bridge CFStringRef)kLC27Domain);
+        LC27PostChanged();
+    } else {
+        [super setPreferenceValue:value specifier:specifier];
     }
-    LQCPostPrefsChanged();
 }
 
-- (void)resetDefaultsPressed {
-    NSString *defsPath = [self.bundle pathForResource:@"Defaults" ofType:@"plist"];
-    NSDictionary *defs = defsPath ? [NSDictionary dictionaryWithContentsOfFile:defsPath] : nil;
-    NSArray<NSString *> *rainbowKeys = @[
-        @"LQC.Rainbow.Color.0", @"LQC.Rainbow.Color.1",
-        @"LQC.Rainbow.Color.2", @"LQC.Rainbow.Color.3", @"LQC.Rainbow.Color.4"
-    ];
-    for (NSString *k in rainbowKeys) {
-        LQCWritePrefValue(@"com.ning.liquidclock", k, nil);
+- (NSString *)engineStatusText:(PSSpecifier *)specifier {
+    (void)specifier;
+    return LC27QueryEngineStatusLabel();
+}
+
+- (void)resetDefaults {
+    NSBundle *bundle = [NSBundle bundleForClass:self.class];
+    NSString *path = [bundle pathForResource:@"Defaults" ofType:@"plist"];
+    NSDictionary *defaults = path ? [NSDictionary dictionaryWithContentsOfFile:path] : nil;
+    if ([defaults isKindOfClass:NSDictionary.class]) {
+        for (NSString *key in defaults) {
+            CFPreferencesSetAppValue((__bridge CFStringRef)key,
+                                     (__bridge CFPropertyListRef)defaults[key],
+                                     (__bridge CFStringRef)kLC27Domain);
+        }
     }
-    for (NSString *key in defs) {
-        LQCWritePrefValue(@"com.ning.liquidclock", key, defs[key]);
-    }
-    LQCPostPrefsChanged();
+    LC27PostChanged();
     [self reloadSpecifiers];
 }
 

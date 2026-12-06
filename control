@@ -1,9 +1,9 @@
 Package: com.ning.liquidclock
 Name: 液态时钟
-Version: 1.0.0
+Version: 2.0.0
 Architecture: iphoneos-arm64e
 Maintainer: Ning
 Author: Ning
 Section: Tweaks
-Depends: mobilesubstrate, preferenceloader
-Description: 基于 iOS 27.3 原生字体与液态玻璃算法打造的锁屏大时钟插件（自适应字体高度、棱镜色散玻璃、自定页拖角缩放、通知避让）。
+Depends: mobilesubstrate, preferenceloader, com.ning.liquidglass.engine
+Description: 全新从零构建的 iOS 27 大时间插件（内置 27.3 ADTNumeric 原生字体与自适应避让、紧致数字包围盒、自定页拖角缩放），玻璃渲染直接调用独立低功耗 LiquidGlassEngine 底座，零旧 Clock 骨架、不注入第三方 App。

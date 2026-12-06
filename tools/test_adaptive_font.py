@@ -60,9 +60,9 @@ def measure_with_coretext():
 
 static double measureFace(CTFontDescriptorRef baseDesc, double hght) {
     NSDictionary *vars = @{
-        @(0x48474854u): @(hght),   // HGHT
-        @(0x77647468u): @(100.0),  // wdth
-        @(0x77676874u): @(480.0),  // wght
+        @(0x48474854u): @(hght),
+        @(0x77647468u): @(100.0),
+        @(0x77676874u): @(480.0),
     };
     CTFontDescriptorRef varDesc = CTFontDescriptorCreateCopyWithAttributes(
         baseDesc, (__bridge CFDictionaryRef)@{(__bridge id)kCTFontVariationAttribute: vars});
@@ -87,9 +87,7 @@ int main(int argc, char **argv) {
         if (!data.length) return 3;
         CFArrayRef descs = CTFontManagerCreateFontDescriptorsFromData((__bridge CFDataRef)data);
         if (!descs) return 4;
-        CTFontDescriptorRef targetSF = NULL;
-        CTFontDescriptorRef targetSoft = NULL;
-        CTFontDescriptorRef targetNY = NULL;
+        CTFontDescriptorRef targetSF = NULL, targetSoft = NULL, targetNY = NULL;
         CFIndex count = CFArrayGetCount(descs);
         if (count < 13) { fprintf(stderr, "count=%ld\n", (long)count); CFRelease(descs); return 5; }
         for (CFIndex i = 0; i < count; ++i) {
@@ -99,12 +97,7 @@ int main(int argc, char **argv) {
             else if ([ps isEqualToString:@".SFAdaptiveSoftNumeric-Regular"]) targetSoft = d;
             else if ([ps isEqualToString:@".NewYorkNumeric-Light"]) targetNY = d;
         }
-        if (!targetSF || !targetSoft || !targetNY) {
-            fprintf(stderr, "missing descriptors sf=%d soft=%d ny=%d (count=%ld)\n",
-                    targetSF != NULL, targetSoft != NULL, targetNY != NULL, (long)count);
-            CFRelease(descs);
-            return 6;
-        }
+        if (!targetSF || !targetSoft || !targetNY) { CFRelease(descs); return 6; }
         double h100 = measureFace(targetSF, 100.0);
         double h300 = measureFace(targetSF, 300.0);
         double h500 = measureFace(targetSF, 500.0);

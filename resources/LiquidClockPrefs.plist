@@ -9,7 +9,7 @@
 		<key>cell</key>
 		<string>PSLinkCell</string>
 		<key>detail</key>
-		<string>LiquidClockListController</string>
+		<string>LC27PrefsListController</string>
 		<key>isController</key>
 		<true/>
 		<key>label</key>

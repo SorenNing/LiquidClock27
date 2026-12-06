@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Strict serialized .deb verifier for LiquidClock (arm64 Rootless & arm64e RootHide)."""
+"""Strict serialized .deb verifier for LiquidClock27 2.0.0 (decoupled from backboardd, depends on LiquidGlassEngine)."""
 from pathlib import Path, PurePosixPath
 import hashlib
 import io
@@ -54,8 +54,10 @@ def verify_deb(path, arch: str, check_resource_match: bool = True):
     fields = dict(line.split(": ", 1) for line in c.splitlines() if ": " in line)
     assert fields["Package"] == "com.ning.liquidclock"
     assert fields["Name"] == "液态时钟"
+    assert fields["Version"] == "2.0.0"
     assert fields["Architecture"] == "iphoneos-" + arch
     assert fields["Author"] == "Ning" and fields["Maintainer"] == "Ning"
+    assert "com.ning.liquidglass.engine" in fields.get("Depends", ""), fields.get("Depends")
     assert "Icon" not in fields, fields.get("Icon")
     assert not fields.get("Conflicts") and not fields.get("Replaces") and not fields.get("Breaks")
 
@@ -64,12 +66,17 @@ def verify_deb(path, arch: str, check_resource_match: bool = True):
     lib = prefix + "Library/MobileSubstrate/DynamicLibraries/"
     pref = prefix + "Library/PreferenceBundles/LiquidClockPrefs.bundle/"
     entry_path = prefix + "Library/PreferenceLoader/Preferences/LiquidClockPrefs.plist"
+    doc_path = prefix + "usr/share/doc/com.ning.liquidclock/README.md"
 
-    for name in ["LiquidClockFrontend", "LiquidClockBackboard"]:
-        p = plistlib.loads(files[lib + name + ".plist"])
-        assert "Filter" in p
+    # Must NOT bundle any backboardd dylib/plist (strictly decoupled onto LiquidGlassEngine)
+    for nm in files:
+        assert "Backboard" not in nm and "backboard" not in nm, ("must not ship backboardd binary", nm)
 
-    for name in [lib + "LiquidClockFrontend.dylib", lib + "LiquidClockBackboard.dylib", pref + "LiquidClockPrefs"]:
+    flt = plistlib.loads(files[lib + "LiquidClock27.plist"])["Filter"]["Bundles"]
+    assert "com.apple.springboard" in flt
+    assert "com.apple.UIKit" not in flt, "Must not inject into all UIKit apps"
+
+    for name in [lib + "LiquidClock27.dylib", pref + "LiquidClockPrefs"]:
         data = files[name]
         magic, cpu, sub = struct.unpack_from("<III", data)
         assert magic == 0xfeedfacf and cpu == 0x100000c, (name, hex(magic), hex(cpu))
@@ -89,31 +96,33 @@ def verify_deb(path, arch: str, check_resource_match: bool = True):
     assert hashlib.sha256(files[lib + "LiquidClock-ADTNumeric.ttc"]).hexdigest() == TTC_SHA256
 
     entry = plistlib.loads(files[entry_path])["entry"]
-    assert entry["isController"] and entry["detail"] == "LiquidClockListController"
+    assert entry["isController"] and entry["detail"] == "LC27PrefsListController"
     assert entry["bundle"] == "LiquidClockPrefs" and entry["label"] == "液态时钟"
     assert "icon" not in entry, entry.get("icon")
 
     info = plistlib.loads(files[pref + "Info.plist"])
     assert info["CFBundleIdentifier"] == "com.ning.liquidclock.preferences"
     assert info["CFBundleExecutable"] == "LiquidClockPrefs"
-    assert info["NSPrincipalClass"] == "LiquidClockListController"
+    assert info["NSPrincipalClass"] == "LC27PrefsListController"
     assert info["CFBundleShortVersionString"] == info["CFBundleVersion"] == fields["Version"]
 
     for spec in plistlib.loads(files[pref + "LiquidClock.plist"])["items"]:
         if "defaults" in spec:
             assert spec["defaults"] == "com.ning.liquidclock"
 
-    expected = {lib + n + s for n in ["LiquidClockFrontend", "LiquidClockBackboard"] for s in [".dylib", ".plist"]}
-    expected.add(lib + "LiquidClock-ADTNumeric.ttc")
-    expected.update(
-        pref + n
-        for n in ["LiquidClockPrefs", "LiquidClock.plist", "Defaults.plist", "Info.plist"]
-    )
-    expected.add(entry_path)
-    for name in ["Rim-LICENSE", "Rim-NOTICE"]:
-        doc_path = prefix + "usr/share/doc/com.ning.liquidclock/" + name
-        expected.add(doc_path)
-        if check_resource_match:
-            assert files[doc_path] == (Path(__file__).resolve().parents[1] / "resources" / name).read_bytes()
+    expected = {
+        lib + "LiquidClock27.dylib",
+        lib + "LiquidClock27.plist",
+        lib + "LiquidClock-ADTNumeric.ttc",
+        pref + "LiquidClockPrefs",
+        pref + "LiquidClock.plist",
+        pref + "Defaults.plist",
+        pref + "Info.plist",
+        entry_path,
+        doc_path,
+    }
+    if check_resource_match:
+        root = Path(__file__).resolve().parents[1]
+        assert files[doc_path] == (root / "README.md").read_bytes()
     assert set(files) == expected, ("unexpected payload", set(files) ^ expected)
     print("PASS serialized package:", Path(path).name, len(files), "files", len(directories), "directories")

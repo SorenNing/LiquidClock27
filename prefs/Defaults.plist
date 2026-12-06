@@ -2,33 +2,31 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>LQC.AdaptiveMode</key>
+	<key>LC27.Enabled</key>
 	<true/>
-	<key>LQC.CustomColor.Enabled</key>
-	<false/>
-	<key>LQC.CustomColor.Hex</key>
-	<string>#FFFFFF</string>
-	<key>LQC.Dispersion.Enabled</key>
-	<true/>
-	<key>LQC.Enabled</key>
-	<false/>
-	<key>LQC.FontStyle</key>
+	<key>LC27.FontStyle</key>
 	<integer>0</integer>
-	<key>LQC.GlassClarity</key>
-	<real>72.0</real>
-	<key>LQC.HideNotificationCenterVisuals</key>
+	<key>LC27.AdaptiveAvoid</key>
 	<true/>
-	<key>LQC.Rainbow.Enabled</key>
-	<false/>
-	<key>LQC.VariableFont.Height</key>
-	<real>500.0</real>
-	<key>LQC.VariableFont.SizeScale</key>
+	<key>LC27.ColorMode</key>
+	<integer>0</integer>
+	<key>LC27.HeightAxis</key>
+	<real>420.0</real>
+	<key>LC27.SizeScale</key>
 	<real>1.05</real>
-	<key>LQC.VariableFont.Softness</key>
-	<real>20.0</real>
-	<key>LQC.VariableFont.Weight</key>
-	<real>480.0</real>
-	<key>LQC.VariableFont.Width</key>
+	<key>LC27.WidthAxis</key>
 	<real>100.0</real>
+	<key>LC27.WeightAxis</key>
+	<real>480.0</real>
+	<key>LC27.SoftnessAxis</key>
+	<real>20.0</real>
+	<key>LC27.Clarity</key>
+	<real>58.0</real>
+	<key>LC27.Refraction</key>
+	<real>2.4</real>
+	<key>LC27.Dispersion</key>
+	<true/>
+	<key>LC27.CustomColorHex</key>
+	<string>#FFFFFF</string>
 </dict>
 </plist>

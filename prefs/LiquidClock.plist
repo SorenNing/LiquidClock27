@@ -2,70 +2,75 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>title</key>
+	<string>液态时钟</string>
 	<key>items</key>
 	<array>
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
-			<key>footerText</key>
-			<string>使用 iOS 27.3 原生自适应大时间字体与液态玻璃着色器；支持在锁屏壁纸自定主页面直接拖动右下角把手调整高度。</string>
 			<key>label</key>
-			<string>液态时钟</string>
+			<string>基础控制与引擎状态</string>
+			<key>footerText</key>
+			<string>全新 2.0.0 架构：零旧 Clock 代码、不自带 backboardd 挂钩，全部实时液态玻璃渲染交由独立底座 LiquidGlassEngine 执行。</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSSwitchCell</string>
-			<key>default</key>
-			<false/>
 			<key>defaults</key>
 			<string>com.ning.liquidclock</string>
 			<key>key</key>
-			<string>LQC.Enabled</string>
-			<key>label</key>
-			<string>启用液态时钟</string>
-			<key>systemImage</key>
-			<string>clock.fill</string>
-		</dict>
-		<dict>
-			<key>cell</key>
-			<string>PSSwitchCell</string>
+			<string>LC27.Enabled</string>
 			<key>default</key>
 			<true/>
+			<key>label</key>
+			<string>启用 27 液态大时间</string>
+			<key>PostNotification</key>
+			<string>com.ning.liquidclock/PrefsChanged</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSTitleValueCell</string>
+			<key>label</key>
+			<string>液态玻璃引擎状态</string>
+			<key>get</key>
+			<string>engineStatusText:</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
 			<key>defaults</key>
 			<string>com.ning.liquidclock</string>
 			<key>key</key>
-			<string>LQC.AdaptiveMode</string>
+			<string>LC27.AdaptiveAvoid</string>
+			<key>default</key>
+			<true/>
 			<key>label</key>
-			<string>27 自适应大时间联动</string>
-			<key>systemImage</key>
-			<string>arrow.up.left.and.arrow.down.right</string>
+			<string>通知自适应避让高度</string>
+			<key>PostNotification</key>
+			<string>com.ning.liquidclock/PrefsChanged</string>
 		</dict>
+
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
-			<key>footerText</key>
-			<string>内置 iOS 27.3 ADTNumeric 原生大时间字体家族，标准体对应高拉伸直角微倒角风格。</string>
 			<key>label</key>
-			<string>27 原生字体风格</string>
+			<string>iOS 27.3 原生字体与形态</string>
 		</dict>
 		<dict>
 			<key>cell</key>
-			<string>PSLinkListCell</string>
-			<key>default</key>
-			<integer>0</integer>
+			<string>PSSegmentCell</string>
 			<key>defaults</key>
 			<string>com.ning.liquidclock</string>
-			<key>detail</key>
-			<string>PSListItemsController</string>
 			<key>key</key>
-			<string>LQC.FontStyle</string>
-			<key>label</key>
-			<string>字体风格</string>
+			<string>LC27.FontStyle</string>
+			<key>default</key>
+			<integer>0</integer>
 			<key>validTitles</key>
 			<array>
-				<string>SF 自适应标准（推荐）</string>
-				<string>SF 自适应圆润</string>
-				<string>New York 自适应衬线</string>
+				<string>SF 自适应</string>
+				<string>SF 柔和</string>
+				<string>NewYork 衬线</string>
 			</array>
 			<key>validValues</key>
 			<array>
@@ -73,293 +78,253 @@
 				<integer>1</integer>
 				<integer>2</integer>
 			</array>
+			<key>PostNotification</key>
+			<string>com.ning.liquidclock/PrefsChanged</string>
 		</dict>
 		<dict>
 			<key>cell</key>
-			<string>PSGroupCell</string>
-			<key>footerText</key>
-			<string>控制水晶液态玻璃在暗色或雪景壁纸上的内部亮度补偿，以及折射边缘棱镜色散。</string>
+			<string>PSStaticTextCell</string>
 			<key>label</key>
-			<string>液态玻璃光学</string>
+			<string>大时间拉高轴 HGHT（100–500）</string>
 		</dict>
 		<dict>
 			<key>cell</key>
-			<string>PSSwitchCell</string>
-			<key>default</key>
-			<true/>
+			<string>PSSliderCell</string>
 			<key>defaults</key>
 			<string>com.ning.liquidclock</string>
 			<key>key</key>
-			<string>LQC.Dispersion.Enabled</string>
-			<key>label</key>
-			<string>棱镜边缘色散</string>
-			<key>systemImage</key>
-			<string>sparkles</string>
-		</dict>
-		<dict>
-			<key>cellClass</key>
-			<string>LQCSliderCell</string>
+			<string>LC27.HeightAxis</string>
 			<key>default</key>
-			<real>72.0</real>
-			<key>defaults</key>
-			<string>com.ning.liquidclock</string>
-			<key>height</key>
-			<integer>70</integer>
-			<key>key</key>
-			<string>LQC.GlassClarity</string>
-			<key>max</key>
+			<real>420.0</real>
+			<key>min</key>
 			<real>100.0</real>
-			<key>min</key>
-			<real>0.0</real>
-			<key>sliderTitle</key>
-			<string>玻璃通透提亮</string>
-			<key>systemImage</key>
-			<string>sun.max.fill</string>
-			<key>valueDecimals</key>
-			<integer>0</integer>
-			<key>valueSuffix</key>
-			<string>%</string>
-		</dict>
-		<dict>
-			<key>cell</key>
-			<string>PSGroupCell</string>
-			<key>footerText</key>
-			<string>点击五个色块设置渐变颜色（左到右）；与自定义单色互斥。默认关闭时呈 27 原生透亮玻璃质感。</string>
-			<key>label</key>
-			<string>自定义炫彩渐变</string>
-		</dict>
-		<dict>
-			<key>cell</key>
-			<string>PSSwitchCell</string>
-			<key>default</key>
-			<false/>
-			<key>defaults</key>
-			<string>com.ning.liquidclock</string>
-			<key>key</key>
-			<string>LQC.Rainbow.Enabled</string>
-			<key>label</key>
-			<string>启用炫彩渐变</string>
-			<key>systemImage</key>
-			<string>paintpalette.fill</string>
-		</dict>
-		<dict>
-			<key>cellClass</key>
-			<string>LQCGradientCell</string>
-			<key>height</key>
-			<integer>52</integer>
-		</dict>
-		<dict>
-			<key>cell</key>
-			<string>PSGroupCell</string>
-			<key>footerText</key>
-			<string>打开后大时钟显示选定的单色玻璃；选色时自动关闭炫彩渐变。</string>
-			<key>label</key>
-			<string>自定义单色</string>
-		</dict>
-		<dict>
-			<key>cell</key>
-			<string>PSSwitchCell</string>
-			<key>default</key>
-			<false/>
-			<key>defaults</key>
-			<string>com.ning.liquidclock</string>
-			<key>key</key>
-			<string>LQC.CustomColor.Enabled</string>
-			<key>label</key>
-			<string>使用自定义单色</string>
-			<key>systemImage</key>
-			<string>paintbrush.pointed.fill</string>
-		</dict>
-		<dict>
-			<key>cellClass</key>
-			<string>LQCSolidColorCell</string>
-			<key>height</key>
-			<integer>52</integer>
-			<key>label</key>
-			<string>选择自定义颜色</string>
-			<key>systemImage</key>
-			<string>eyedropper</string>
-		</dict>
-		<dict>
-			<key>cell</key>
-			<string>PSGroupCell</string>
-			<key>footerText</key>
-			<string>控制数字笔画粗细（wght），数值越大笔画越粗。</string>
-			<key>label</key>
-			<string>字重</string>
-		</dict>
-		<dict>
-			<key>cellClass</key>
-			<string>LQCSliderCell</string>
-			<key>default</key>
-			<real>480.0</real>
-			<key>defaults</key>
-			<string>com.ning.liquidclock</string>
-			<key>height</key>
-			<integer>70</integer>
-			<key>key</key>
-			<string>LQC.VariableFont.Weight</string>
 			<key>max</key>
-			<real>1000.0</real>
-			<key>min</key>
-			<real>1.0</real>
-			<key>sliderTitle</key>
-			<string>字重</string>
-			<key>systemImage</key>
-			<string>bold</string>
-			<key>valueDecimals</key>
-			<integer>0</integer>
-			<key>valueSuffix</key>
-			<string></string>
+			<real>500.0</real>
+			<key>showValue</key>
+			<true/>
+			<key>PostNotification</key>
+			<string>com.ning.liquidclock/PrefsChanged</string>
 		</dict>
 		<dict>
 			<key>cell</key>
-			<string>PSGroupCell</string>
-			<key>footerText</key>
-			<string>控制数字字号微调倍率。开启「27 自适应大时间联动」时，基准字号已自动放大到贴合屏幕比例。</string>
+			<string>PSStaticTextCell</string>
 			<key>label</key>
-			<string>字体大小倍率</string>
+			<string>整体缩放倍率（0.65–1.80）</string>
 		</dict>
 		<dict>
-			<key>cellClass</key>
-			<string>LQCSliderCell</string>
+			<key>cell</key>
+			<string>PSSliderCell</string>
+			<key>defaults</key>
+			<string>com.ning.liquidclock</string>
+			<key>key</key>
+			<string>LC27.SizeScale</string>
 			<key>default</key>
 			<real>1.05</real>
-			<key>defaults</key>
-			<string>com.ning.liquidclock</string>
-			<key>height</key>
-			<integer>70</integer>
-			<key>key</key>
-			<string>LQC.VariableFont.SizeScale</string>
-			<key>max</key>
-			<real>2.0</real>
 			<key>min</key>
-			<real>0.6</real>
-			<key>sliderTitle</key>
-			<string>字体大小倍率</string>
-			<key>systemImage</key>
-			<string>textformat.size</string>
-			<key>valueDecimals</key>
-			<integer>2</integer>
-			<key>valueSuffix</key>
-			<string>×</string>
+			<real>0.65</real>
+			<key>max</key>
+			<real>1.8</real>
+			<key>showValue</key>
+			<true/>
+			<key>PostNotification</key>
+			<string>com.ning.liquidclock/PrefsChanged</string>
 		</dict>
 		<dict>
 			<key>cell</key>
-			<string>PSGroupCell</string>
-			<key>footerText</key>
-			<string>控制数字横向宽度（wdth）；数值越小数字越窄。</string>
+			<string>PSStaticTextCell</string>
 			<key>label</key>
-			<string>字体宽度</string>
+			<string>字宽轴 wdth（60–100）</string>
 		</dict>
 		<dict>
-			<key>cellClass</key>
-			<string>LQCSliderCell</string>
-			<key>default</key>
-			<real>100.0</real>
+			<key>cell</key>
+			<string>PSSliderCell</string>
 			<key>defaults</key>
 			<string>com.ning.liquidclock</string>
-			<key>height</key>
-			<integer>70</integer>
 			<key>key</key>
-			<string>LQC.VariableFont.Width</string>
-			<key>max</key>
+			<string>LC27.WidthAxis</string>
+			<key>default</key>
 			<real>100.0</real>
 			<key>min</key>
 			<real>60.0</real>
-			<key>sliderTitle</key>
-			<string>字体宽度</string>
-			<key>systemImage</key>
-			<string>arrow.left.and.right</string>
-			<key>valueDecimals</key>
-			<integer>0</integer>
-			<key>valueSuffix</key>
-			<string></string>
+			<key>max</key>
+			<real>100.0</real>
+			<key>showValue</key>
+			<true/>
+			<key>PostNotification</key>
+			<string>com.ning.liquidclock/PrefsChanged</string>
 		</dict>
 		<dict>
 			<key>cell</key>
-			<string>PSGroupCell</string>
-			<key>footerText</key>
-			<string>控制数字目标高度（HGHT 100–500）；也可以直接在锁屏自定页拖角缩放。通知靠近时自动降低高度避让。</string>
+			<string>PSStaticTextCell</string>
 			<key>label</key>
-			<string>字体高度</string>
+			<string>字重轴 wght（100–900）</string>
 		</dict>
 		<dict>
-			<key>cellClass</key>
-			<string>LQCSliderCell</string>
-			<key>default</key>
-			<real>500.0</real>
+			<key>cell</key>
+			<string>PSSliderCell</string>
 			<key>defaults</key>
 			<string>com.ning.liquidclock</string>
-			<key>height</key>
-			<integer>70</integer>
 			<key>key</key>
-			<string>LQC.VariableFont.Height</string>
-			<key>max</key>
-			<real>500.0</real>
+			<string>LC27.WeightAxis</string>
+			<key>default</key>
+			<real>480.0</real>
 			<key>min</key>
 			<real>100.0</real>
-			<key>sliderTitle</key>
-			<string>字体高度</string>
-			<key>systemImage</key>
-			<string>arrow.up.and.down</string>
-			<key>valueDecimals</key>
-			<integer>0</integer>
-			<key>valueSuffix</key>
-			<string></string>
+			<key>max</key>
+			<real>900.0</real>
+			<key>showValue</key>
+			<true/>
+			<key>PostNotification</key>
+			<string>com.ning.liquidclock/PrefsChanged</string>
 		</dict>
 		<dict>
 			<key>cell</key>
-			<string>PSGroupCell</string>
-			<key>footerText</key>
-			<string>控制数字边角圆润度（仅 SF 自适应圆润体生效）。</string>
+			<string>PSStaticTextCell</string>
 			<key>label</key>
-			<string>字体圆润度</string>
+			<string>圆润柔和轴 SOFT（0–100，SF 柔和字体）</string>
 		</dict>
 		<dict>
-			<key>cellClass</key>
-			<string>LQCSliderCell</string>
+			<key>cell</key>
+			<string>PSSliderCell</string>
+			<key>defaults</key>
+			<string>com.ning.liquidclock</string>
+			<key>key</key>
+			<string>LC27.SoftnessAxis</string>
 			<key>default</key>
 			<real>20.0</real>
-			<key>defaults</key>
-			<string>com.ning.liquidclock</string>
-			<key>height</key>
-			<integer>70</integer>
-			<key>key</key>
-			<string>LQC.VariableFont.Softness</string>
-			<key>max</key>
-			<real>100.0</real>
 			<key>min</key>
 			<real>0.0</real>
-			<key>sliderTitle</key>
-			<string>字体圆润度</string>
-			<key>systemImage</key>
-			<string>circle.lefthalf.filled</string>
-			<key>valueDecimals</key>
-			<integer>0</integer>
-			<key>valueSuffix</key>
-			<string></string>
+			<key>max</key>
+			<real>100.0</real>
+			<key>showValue</key>
+			<true/>
+			<key>PostNotification</key>
+			<string>com.ning.liquidclock/PrefsChanged</string>
 		</dict>
+
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>液态玻璃外观（由 LiquidGlassEngine 渲染）</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSegmentCell</string>
+			<key>defaults</key>
+			<string>com.ning.liquidclock</string>
+			<key>key</key>
+			<string>LC27.ColorMode</string>
+			<key>default</key>
+			<integer>0</integer>
+			<key>validTitles</key>
+			<array>
+				<string>纯液态玻璃</string>
+				<string>染色玻璃</string>
+				<string>彩虹渐变</string>
+			</array>
+			<key>validValues</key>
+			<array>
+				<integer>0</integer>
+				<integer>1</integer>
+				<integer>2</integer>
+			</array>
+			<key>PostNotification</key>
+			<string>com.ning.liquidclock/PrefsChanged</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSStaticTextCell</string>
+			<key>label</key>
+			<string>通透雾度提亮（0–100%）</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSliderCell</string>
+			<key>defaults</key>
+			<string>com.ning.liquidclock</string>
+			<key>key</key>
+			<string>LC27.Clarity</string>
+			<key>default</key>
+			<real>58.0</real>
+			<key>min</key>
+			<real>0.0</real>
+			<key>max</key>
+			<real>100.0</real>
+			<key>showValue</key>
+			<true/>
+			<key>PostNotification</key>
+			<string>com.ning.liquidclock/PrefsChanged</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSStaticTextCell</string>
+			<key>label</key>
+			<string>透镜折射强度（0.0–4.5）</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSliderCell</string>
+			<key>defaults</key>
+			<string>com.ning.liquidclock</string>
+			<key>key</key>
+			<string>LC27.Refraction</string>
+			<key>default</key>
+			<real>2.4</real>
+			<key>min</key>
+			<real>0.0</real>
+			<key>max</key>
+			<real>4.5</real>
+			<key>showValue</key>
+			<true/>
+			<key>PostNotification</key>
+			<string>com.ning.liquidclock/PrefsChanged</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSSwitchCell</string>
-			<key>default</key>
-			<true/>
 			<key>defaults</key>
 			<string>com.ning.liquidclock</string>
 			<key>key</key>
-			<string>LQC.HideNotificationCenterVisuals</string>
+			<string>LC27.Dispersion</string>
+			<key>default</key>
+			<true/>
 			<key>label</key>
-			<string>隐藏通知中心等字样</string>
-			<key>systemImage</key>
-			<string>eye.slash</string>
+			<string>轻量 3-tap 边缘棱镜色散</string>
+			<key>PostNotification</key>
+			<string>com.ning.liquidclock/PrefsChanged</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSEditTextCell</string>
+			<key>defaults</key>
+			<string>com.ning.liquidclock</string>
+			<key>key</key>
+			<string>LC27.CustomColorHex</string>
+			<key>default</key>
+			<string>#FFFFFF</string>
+			<key>label</key>
+			<string>染色十六进制色值</string>
+			<key>placeholder</key>
+			<string>#FFFFFF</string>
+			<key>PostNotification</key>
+			<string>com.ning.liquidclock/PrefsChanged</string>
+		</dict>
+
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>维护</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>label</key>
+			<string>恢复默认参数</string>
+			<key>action</key>
+			<string>resetDefaults</string>
 		</dict>
 	</array>
-	<key>title</key>
-	<string>液态时钟</string>
 </dict>
 </plist>

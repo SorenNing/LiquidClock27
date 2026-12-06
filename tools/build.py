@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Native macOS Xcode clang++ build, Apple signing, and reproducible dual-arch .deb packaging."""
+"""Native macOS Xcode clang++ build, Apple strict signing, and reproducible dual-arch .deb packaging for LiquidClock27 2.0.0."""
 from pathlib import Path
 import argparse
 import gzip
@@ -109,21 +109,15 @@ def build(arch: str, sdk: str):
     ]
     targets = [
         (
-            "LiquidClockFrontend",
+            "LiquidClock27",
             sorted(P.glob("src/*.mm")),
             ["Foundation", "UIKit", "CoreFoundation", "CoreGraphics", "QuartzCore", "CoreText"],
             "-dynamiclib",
         ),
         (
-            "LiquidClockBackboard",
-            sorted(P.glob("backboard/*.mm")),
-            ["Foundation", "CoreFoundation", "QuartzCore", "Metal"],
-            "-dynamiclib",
-        ),
-        (
             "LiquidClockPrefs",
             [P / "prefs/LiquidClockPrefs.mm"],
-            ["Foundation", "UIKit", "CoreFoundation", "CoreGraphics", "QuartzCore"],
+            ["Foundation", "UIKit", "CoreFoundation"],
             "-bundle",
         ),
     ]
@@ -153,17 +147,15 @@ def build(arch: str, sdk: str):
     for d in [libs, prefs, entry, docs]:
         d.mkdir(parents=True, exist_ok=True)
 
-    for name in ["LiquidClockFrontend", "LiquidClockBackboard"]:
-        shutil.copyfile(products[name], libs / (name + ".dylib"))
-        shutil.copyfile(P / (name + ".plist"), libs / (name + ".plist"))
+    shutil.copyfile(products["LiquidClock27"], libs / "LiquidClock27.dylib")
+    shutil.copyfile(P / "LiquidClock27.plist", libs / "LiquidClock27.plist")
     shutil.copyfile(P / "resources/ADTNumeric.ttc", libs / "LiquidClock-ADTNumeric.ttc")
 
     shutil.copyfile(products["LiquidClockPrefs"], prefs / "LiquidClockPrefs")
     for f in (P / "prefs").glob("*.plist"):
         shutil.copyfile(f, prefs / f.name)
     shutil.copyfile(P / "resources/LiquidClockPrefs.plist", entry / "LiquidClockPrefs.plist")
-    for name in ["Rim-LICENSE", "Rim-NOTICE"]:
-        shutil.copyfile(P / "resources" / name, docs / name)
+    shutil.copyfile(P / "README.md", docs / "README.md")
 
     dist = P / "dist"
     dist.mkdir(exist_ok=True)
